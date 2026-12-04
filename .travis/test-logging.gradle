@@ -1,0 +1,17 @@
+// Seal build: print per-test failures and a per-task test summary so the CI log
+// states how many tests ran, passed, failed and were skipped.
+allprojects {
+	tasks.withType(Test).configureEach { t ->
+		t.testLogging {
+			events 'failed'
+			exceptionFormat 'full'
+		}
+		t.afterSuite { desc, result ->
+			if (desc.parent == null) {
+				t.logger.lifecycle("${t.path} test results: ${result.resultType} - tests: ${result.testCount}, " +
+						"passed: ${result.successfulTestCount}, failed: ${result.failedTestCount}, " +
+						"skipped: ${result.skippedTestCount}")
+			}
+		}
+	}
+}
